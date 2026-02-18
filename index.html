@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy Birthday Shloka!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* Global Styles */
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100dvh; /* Mobile optimization: Accounts for mobile browser UI */
+            width: 100%;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+            background-color: #000;
+            -webkit-tap-highlight-color: transparent; /* Removes blue tap highlight on mobile */
+        }
+
+        /* Container scales to full width on desktop while maintaining behavior */
+        .app-container {
+            position: relative;
+            width: 100%;
+            max-width: 100%; 
+            height: 100dvh;
+            margin: 0 auto;
+            background: #fff;
+            overflow: hidden;
+        }
+
+        /* Scenes Setup */
+        .scene {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease-in-out;
+            z-index: 1;
+        }
+
+        .scene.active {
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 10;
+        }
+
+        /* Reusable Buttons */
+        .btn {
+            background: linear-gradient(45deg, #ff1493, #ff69b4);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 20, 147, 0.4);
+            animation: pulse 2s infinite;
+            margin-top: 20px;
+            display: none; 
+            z-index: 20;
+            user-select: none;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .btn-absolute {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: pulse-center 2s infinite !important;
+            width: 80%;
+            max-width: 300px;
+        }
+
+        @keyframes pulse-center {
+            0% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.05); }
+            100% { transform: translateX(-50%) scale(1); }
+        }
+
+        /* === SCENE 1: INTRO === */
+        #scene-intro {
+            background: linear-gradient(135deg, #ffc0cb, #ffb6c1);
+        }
+        
+        .floating-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            font-size: 24px;
+            z-index: -1;
+            opacity: 0.5;
+        }
+
+        .bubble {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            font-size: 1.2rem;
+            text-align: center;
+            margin-bottom: 20px;
+            width: 80%;
+            max-width: 400px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .cute-gif {
+            width: 200px;
+            height: 200px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="50" font-size="40">🩵 🎀</text></svg>') no-repeat center;
+            background-size: contain;
+            display: none;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* === SCENE 2: FIREWORKS === */
+        #scene-fireworks {
+            background-color: #0b001a;
+        }
+        
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none; /* Prevents canvas from blocking button taps */
+        }
+
+        .typing-container {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: max-content;
+            max-width: 95vw;
+            z-index: 5;
+        }
+
+        .typing-text {
+            font-family: 'Caveat', cursive;
+            font-size: clamp(1.2rem, 5.5vw, 4.5rem); /* Mobile optimization for long text */
+            color: white;
+            text-shadow: 0 0 10px #fff, 0 0 20px #ff1493;
+            white-space: nowrap;
+            overflow: hidden;
+            border-right: 3px solid white;
+            width: 0;
+            margin: 0 auto;
+        }
+
+        /* === SCENE 3: CAKE CUTTING === */
+        #scene-cake {
+            background: linear-gradient(to bottom, #ffe4e1, #ffc0cb);
+        }
+
+        .cake-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            color: #ff1493;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(255,255,255,0.8);
+            margin-bottom: 10px;
+            z-index: 10;
+            text-align: center;
+        }
+
+        .tap-hint {
+            font-family: 'Caveat', cursive;
+            font-size: 1.5rem;
+            color: #d1006e;
+            margin-bottom: 20px;
+            z-index: 10;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        .interactive-area {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" style="font-size: 30px"><text y="30">🔪</text></svg>') 0 30, pointer;
+            z-index: 10;
+        }
+
+        .cake-wrapper {
+            position: relative;
+            width: 200px;
+            height: 180px;
+            margin: 0 auto;
+            transition: transform 0.5s ease;
+        }
+
+        .cake-tier {
+            background: #ff69b4;
+            border-radius: 10px;
+            position: absolute;
+            box-shadow: inset 0 -10px 0 rgba(0,0,0,0.1);
+        }
+        
+        .tier-1 { width: 200px; height: 60px; bottom: 0; left: 0; }
+        .tier-2 { width: 160px; height: 50px; bottom: 60px; left: 20px; }
+        .tier-3 { width: 120px; height: 40px; bottom: 110px; left: 40px; }
+
+        .candle {
+            position: absolute;
+            width: 10px;
+            height: 30px;
+            background: #fff;
+            bottom: 150px;
+            left: 95px;
+            border-radius: 5px;
+        }
+
+        .flame {
+            position: absolute;
+            width: 14px;
+            height: 20px;
+            background: #ffaa00;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            bottom: 185px;
+            left: 93px;
+            animation: flicker 0.5s infinite alternate;
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .cake-wrapper.cut .cake-tier {
+            clip-path: polygon(0 0, 50% 0, 40% 100%, 0% 100%);
+            transform: translateX(-15px) rotate(-5deg);
+            transition: all 1s ease;
+        }
+        
+        .cake-wrapper.cut::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: inherit;
+            pointer-events: none;
+        }
+
+        .cake-right-half {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            opacity: 0;
+        }
+        
+        .cake-right-half .cake-tier {
+            clip-path: polygon(50% 0, 100% 0, 100% 100%, 40% 100%);
+        }
+
+        .cake-wrapper.cut + .cake-right-half {
+            opacity: 1;
+        }
+
+        .cake-wrapper.cut + .cake-right-half .cake-tier {
+            transform: translateX(15px) rotate(5deg);
+            transition: all 1s ease;
+        }
+
+        .cake-wrapper.cut .flame { display: none; }
+
+        /* === SCENE 4: THE CARD === */
+        #scene-card {
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><rect width="100%" height="100%" fill="%2387CEEB"/><text x="10" y="50" font-size="40">🎈🎈🎈</text><text x="80%" y="80" font-size="40">🎈🎈</text></svg>') no-repeat center center;
+            background-size: cover;
+        }
+
+        .card-container {
+            width: 90%;
+            max-width: 500px; 
+            max-height: 90dvh; /* Prevents container from overflowing screen */
+            overflow-y: auto; /* Allows scrolling inside the card if text is too long */
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            padding: 20px;
+            box-sizing: border-box;
+            position: relative;
+            z-index: 10;
+            animation: slideUp 1s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100vh); }
+            to { transform: translateY(0); }
+        }
+
+        .bunting {
+            width: 100%;
+            height: 40px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><polygon points="0,0 10,20 20,0" fill="%23FF1493"/><polygon points="20,0 30,20 40,0" fill="%2300BFFF"/><polygon points="40,0 50,20 60,0" fill="%23FFD700"/><polygon points="60,0 70,20 80,0" fill="%2332CD32"/><polygon points="80,0 90,20 100,0" fill="%23FF4500"/></svg>') repeat-x;
+            margin-bottom: 15px;
+        }
+
+        .card-image {
+            width: 100%;
+            height: 200px;
+            background-color: #eee;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 2px solid #f0f0f0;
+            margin-bottom: 15px;
+        }
+
+        .card-text {
+            font-family: 'Caveat', cursive;
+            font-size: 1.3rem; /* Scaled down slightly for mobile */
+            color: #333;
+            line-height: 1.4;
+        }
+
+        .cat-guitar {
+            position: absolute;
+            bottom: -20px;
+            left: -20px;
+            width: 100px;
+            height: 100px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="80" font-size="70"></text></svg>') no-repeat;
+            z-index: 20;
+        }
+
+        /* Responsive adjustments for very small screens */
+        @media (max-width: 400px) {
+            .card-image { height: 150px; }
+            .card-text { font-size: 1.15rem; }
+            .btn { font-size: 1rem; padding: 12px 20px; }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+
+    <div id="scene-intro" class="scene active">
+        <div class="floating-bg">🫠 💗 👀 🎂</div>
+        <div id="msg-box" class="bubble">I have something for you...</div>
+        <div id="cute-gif" class="cute-gif"></div>
+        <button id="btn-enter" class="btn">Enter your Day 💖</button>
+    </div>
+
+    <div id="scene-fireworks" class="scene">
+        <canvas id="fireworks-canvas"></canvas>
+        <div class="typing-container">
+            <div id="typing-text" class="typing-text">Happy Birthday in advance Shloka</div>
+        </div>
+        <button id="btn-celebrate" class="btn btn-absolute" style="bottom: 120px;">Celebrate your birthday</button>
+        <button id="btn-cake" class="btn btn-absolute" style="bottom: 40px; background: #ff1493;">Cake cutting 🍰</button>
+    </div>
+
+    <div id="scene-cake" class="scene">
+        <canvas id="confetti-canvas"></canvas>
+        <div class="cake-title">Let's Cut the Cake! 🎂</div>
+        <div class="tap-hint">(Tap the cake!)</div>
+        
+        <div class="interactive-area" id="cake-click-area">
+            <div class="cake-wrapper" id="the-cake">
+                <div class="cake-tier tier-1"></div>
+                <div class="cake-tier tier-2"></div>
+                <div class="cake-tier tier-3"></div>
+                <div class="candle"></div>
+                <div class="flame" id="flame"></div>
+            </div>
+            <div class="cake-right-half">
+                <div class="cake-tier tier-1"></div>
+                <div class="cake-tier tier-2"></div>
+                <div class="cake-tier tier-3"></div>
+            </div>
+        </div>
+
+        <button id="btn-next" class="btn btn-absolute" style="bottom: 50px;">Next Surprise! ➡️</button>
+    </div>
+
+    <div id="scene-card" class="scene">
+        <div class="card-container">
+            <div class="bunting"></div>
+            
+            <img src="Pic.jpg" alt="Shloka" class="card-image" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'><rect width=\'100%\' height=\'100%\' fill=\'%23ddd\'/><text x=\'50%\' y=\'50%\' dominant-baseline=\'middle\' text-anchor=\'middle\' font-family=\'sans-serif\' font-size=\'10\' fill=\'%23555\'>Pic.jpg missing.</text></svg>'">
+            
+            <div class="card-text">
+                Dear Shloka,<br><br>
+                Happy birthday to my favorite human, thank you for being the most amazing friend!!!💌🫣
+                I hope your special day is filled with sunshine, laughter, and all your absolute favorite treats. You have such a kind heart and deserve the best year ahead. Keep smiling and shining bright! ✨🎂<br><br>
+                💝🐶
+            </div>
+            <div class="cat-guitar"></div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --- Scene Navigation Logic ---
+    function switchScene(hideId, showId) {
+        document.getElementById(hideId).classList.remove('active');
+        document.getElementById(showId).classList.add('active');
+    }
+
+    // Intro Sequence Timing
+    setTimeout(() => {
+        document.getElementById('msg-box').innerHTML = "It's a special day for you... 🥰";
+        document.getElementById('cute-gif').style.display = 'block';
+        document.getElementById('btn-enter').style.display = 'block';
+    }, 3000);
+
+    // Enter Button Click -> Fireworks
+    document.getElementById('btn-enter').addEventListener('click', () => {
+        switchScene('scene-intro', 'scene-fireworks');
+        startFireworks();
+        
+        // Typing Effect
+        setTimeout(() => {
+            const textEl = document.getElementById('typing-text');
+            textEl.style.transition = "width 3s steps(30, end)";
+            textEl.style.width = "100%";
+            
+            // Show buttons after typing
+            setTimeout(() => {
+                document.getElementById('btn-celebrate').style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('btn-cake').style.display = 'block';
+                }, 1000);
+            }, 3000);
+        }, 1000);
+    });
+
+    // Cake Cutting Button Click -> Cake Scene
+    document.getElementById('btn-cake').addEventListener('click', () => {
+        switchScene('scene-fireworks', 'scene-cake');
+        stopFireworks(); // save performance
+    });
+
+    // Interactive Cake Cutting (The Knife Click / Mobile Tap)
+    document.getElementById('cake-click-area').addEventListener('click', () => {
+        const cake = document.getElementById('the-cake');
+        const tapHint = document.querySelector('.tap-hint');
+        
+        // Only cut once
+        if(!cake.classList.contains('cut')) {
+            cake.classList.add('cut'); 
+            if(tapHint) tapHint.style.display = 'none'; // Hide the hint after cutting
+            startConfetti();
+            
+            // Show next button shortly after cutting
+            setTimeout(() => {
+                document.getElementById('btn-next').style.display = 'block';
+            }, 1000);
+        }
+    });
+
+    // Next Surprise Button -> Card Scene
+    document.getElementById('btn-next').addEventListener('click', () => {
+        switchScene('scene-cake', 'scene-card');
+    });
+
+
+    // --- Fireworks Canvas Logic ---
+    const fCanvas = document.getElementById('fireworks-canvas');
+    const fCtx = fCanvas.getContext('2d');
+    let fParticles = [];
+    let fAnimationId;
+
+    function resizeFCanvas() {
+        fCanvas.width = document.querySelector('.app-container').clientWidth;
+        fCanvas.height = document.querySelector('.app-container').clientHeight;
+    }
+    window.addEventListener('resize', resizeFCanvas);
+    resizeFCanvas();
+
+    class Particle {
+        constructor(x, y, color, velocity, isRocket) {
+            this.x = x;
+            this.y = y;
+            this.color = color;
+            this.velocity = velocity;
+            this.isRocket = isRocket;
+            this.life = 100;
+            this.alpha = 1;
+        }
+        draw() {
+            fCtx.save();
+            fCtx.globalAlpha = this.alpha;
+            fCtx.beginPath();
+            fCtx.arc(this.x, this.y, this.isRocket ? 3 : 2, 0, Math.PI * 2);
+            fCtx.fillStyle = this.color;
+            fCtx.fill();
+            fCtx.restore();
+        }
+        update() {
+            this.x += this.velocity.x;
+            this.y += this.velocity.y;
+            if (!this.isRocket) {
+                this.velocity.y += 0.05; // gravity
+                this.alpha -= 0.01;
+            }
+            this.draw();
+        }
+    }
+
+    const colors = ['#ff1493', '#00ffff', '#ffae42', '#32cd32', '#ff4500'];
+
+    function createExplosion(x, y, color) {
+        for (let i = 0; i < 40; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = Math.random() * 3 + 1;
+            fParticles.push(new Particle(x, y, color, {
+                x: Math.cos(angle) * speed,
+                y: Math.sin(angle) * speed
+            }, false));
+        }
+    }
+
+    function animateFireworks() {
+        fAnimationId = requestAnimationFrame(animateFireworks);
+        fCtx.fillStyle = 'rgba(11, 0, 26, 0.2)'; // trailing effect
+        fCtx.fillRect(0, 0, fCanvas.width, fCanvas.height);
+
+        // Randomly launch rockets
+        if (Math.random() < 0.05) {
+            const startX = Math.random() * fCanvas.width;
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            fParticles.push(new Particle(startX, fCanvas.height, color, {
+                x: (Math.random() - 0.5) * 2,
+                y: -(Math.random() * 4 + 6)
+            }, true));
+        }
+
+        fParticles.forEach((p, index) => {
+            if (p.alpha <= 0) {
+                fParticles.splice(index, 1);
+            } else {
+                p.update();
+                if (p.isRocket && p.velocity.y >= -1) {
+                    fParticles.splice(index, 1);
+                    createExplosion(p.x, p.y, p.color);
+                }
+            }
+        });
+    }
+
+    function startFireworks() { animateFireworks(); }
+    function stopFireworks() { cancelAnimationFrame(fAnimationId); }
+
+
+    // --- Confetti Canvas Logic (For Scene 4) ---
+    const cCanvas = document.getElementById('confetti-canvas');
+    const cCtx = cCanvas.getContext('2d');
+    let cParticles = [];
+
+    function resizeCCanvas() {
+        cCanvas.width = document.querySelector('.app-container').clientWidth;
+        cCanvas.height = document.querySelector('.app-container').clientHeight;
+    }
+    window.addEventListener('resize', resizeCCanvas);
+    resizeCCanvas();
+
+    function startConfetti() {
+        for(let i=0; i<100; i++) {
+            cParticles.push({
+                x: Math.random() * cCanvas.width,
+                y: Math.random() * -cCanvas.height,
+                r: Math.random() * 6 + 2,
+                dx: Math.random() * 4 - 2,
+                dy: Math.random() * 3 + 2,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                tilt: Math.random() * 10
+            });
+        }
+        animateConfetti();
+    }
+
+    function animateConfetti() {
+        requestAnimationFrame(animateConfetti);
+        cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        
+        cParticles.forEach(p => {
+            p.y += p.dy;
+            p.x += Math.sin(p.tilt) * 2;
+            p.tilt += 0.1;
+            
+            cCtx.beginPath();
+            cCtx.lineWidth = p.r;
+            cCtx.strokeStyle = p.color;
+            cCtx.moveTo(p.x + p.tilt + p.r, p.y);
+            cCtx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r);
+            cCtx.stroke();
+        });
+    }
+
+</script>
+</body>
+</html>
